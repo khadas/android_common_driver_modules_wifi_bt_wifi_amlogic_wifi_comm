@@ -76,8 +76,8 @@ obj-m += wifi_comm.o
 wifi_comm-objs := \
         ./aml_wifi_bus.o \
         ./aml_usb_common.o    \
-        ./aml_sdio_common.o   \
-        ./aml_pci_common.o
+        ./aml_sdio_common.o
+
 all: modules
 
 modules clean:
