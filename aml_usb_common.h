@@ -73,8 +73,8 @@ enum usb_endpoint_num{
     USB_EP6,
     USB_EP7,
 };
-#if 0
 
+#if 0
 struct crg_msc_cbw {
     uint32_t sig;
     uint32_t tag;
@@ -99,6 +99,9 @@ struct aml_hwif_usb {
     struct amlw_hif_scatter_req *scat_req;
 };
 #endif
+
+extern struct usb_device *g_usb_dev;
+
 int aml_wifi_usb_insmod(void);
 void aml_wifi_usb_rmmod(void);
 

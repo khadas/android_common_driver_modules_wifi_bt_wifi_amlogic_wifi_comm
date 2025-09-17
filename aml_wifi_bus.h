@@ -13,9 +13,6 @@
 #define WIFI_CHIP_TYPE_W1     0x0ffbf0f0
 #define WIFI_CHIP_TYPE_W1U    0x0ffbf2f0
 
-extern void aml_wifi_chip(const char *type);
-
-
 #define RG_SCFG_FUNC2_BADDR_A (0x8040)
 
 enum interface_type {
@@ -35,6 +32,13 @@ typedef enum {
     WIFI_CHIP_UNKNOWN,
 }chip_id_type;
 
+enum wifi_uevent_info_type {
+    WIFI_DEVPATH,
+    WIFI_MODALIAS,
+    WIFI_MODULES_NAME,
+    WIFI_UEVENT_INFO_MAX,
+};
+
 /*
 aml_w1
 aml_w1u      ----USB  interface
@@ -44,6 +48,7 @@ aml_w2_s
 aml_w2_p
 */
 
+extern void aml_wifi_chip(const char *type);
 extern void aml_chipid_set(unsigned int chipid);
 
 #endif

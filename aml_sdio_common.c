@@ -26,6 +26,7 @@
 #define W1_PRODUCT_AMLOGIC_EFUSE (0x9007)
 
 struct aml_hwif_sdio g_wifi_sdio;
+struct sdio_func *g_sdio_func = NULL;
 
 struct sdio_func *aml_priv_to_sdio_func(int func_n)
 {
@@ -135,6 +136,7 @@ int aml_wifi_sdio_probe(struct sdio_func *func, const struct sdio_device_id *id)
     static int print_count=0;
     unsigned int chip1_id = 0, loop_cnt = 0;
 
+    g_sdio_func = func;
     if (!print_count) {
         printk("%s: %d, sdio probe product id 0x%x\n", __func__, __LINE__, id->device);
         print_count++;
@@ -143,6 +145,7 @@ int aml_wifi_sdio_probe(struct sdio_func *func, const struct sdio_device_id *id)
     if (id->device == W2s_A_PRODUCT_AMLOGIC_EFUSE
         || id->device == W2s_B_PRODUCT_AMLOGIC_EFUSE) {
         aml_wifi_chip("aml_w2_s");
+        aml_chipid_set(WIFI_CHIP_W2_SDIO);
         //printk("%s: ********get chip type: aml_w2_s \n", __func__);
         return ret;
     } else if (id->device == W1us_PRODUCT_AMLOGIC_EFUSE
@@ -150,10 +153,12 @@ int aml_wifi_sdio_probe(struct sdio_func *func, const struct sdio_device_id *id)
         || id->device == W1us_B_PRODUCT_AMLOGIC_EFUSE
         || id->device == W1us_C_PRODUCT_AMLOGIC_EFUSE) {
         aml_wifi_chip("aml_w1u_s");
+        aml_chipid_set(WIFI_CHIP_W1U_SDIO);
         //printk("%s: ********get chip type: aml_w1u_s \n", __func__);
         return ret;
     } else if (id->device == W1_PRODUCT_AMLOGIC_EFUSE) {
         aml_wifi_chip("aml_w1");
+        aml_chipid_set(WIFI_CHIP_W1);
         //printk("%s: ********get chip type: aml_w1 \n", __func__);
         return ret;
     }
@@ -196,12 +201,15 @@ sdio_chip_id:
 
     if (chip1_id == WIFI_CHIP_TYPE_W2) {
         aml_wifi_chip("aml_w2_s");
+        aml_chipid_set(WIFI_CHIP_W2_SDIO);
         //printk("%s: ********get chip type: aml_w2_s \n", __func__);
     } else if (chip1_id == WIFI_CHIP_TYPE_W1U) {
         aml_wifi_chip("aml_w1u_s");
+        aml_chipid_set(WIFI_CHIP_W1U_SDIO);
         //printk("%s: ********get chip type: aml_w1u_s \n", __func__);
     } else if (chip1_id == WIFI_CHIP_TYPE_W1) {
         aml_wifi_chip("aml_w1");
+        aml_chipid_set(WIFI_CHIP_W1);
         //printk("%s: ********get chip type: aml_w1 \n", __func__);
     } else {
         printk("%s: wifi chip id check failed\n", __func__);
@@ -284,4 +292,5 @@ int aml_wifi_sdio_insmod(void)
 void aml_wifi_sdio_rmmod(void)
 {
     aml_wifi_sdio_exit();
+    g_sdio_func = NULL;
 }

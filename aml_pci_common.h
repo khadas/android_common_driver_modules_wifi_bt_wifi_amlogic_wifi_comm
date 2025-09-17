@@ -10,6 +10,11 @@
 
 #ifndef _AML_W2_PCI_H_
 #define _AML_W2_PCI_H_
+
+#include "linux/pci.h"
+
+extern struct pci_dev *g_pci_dev;
+
 int aml_wifi_pci_insmod(void);
 void aml_wifi_pci_rmmod(void);
 

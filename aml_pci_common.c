@@ -16,6 +16,8 @@
 #define W2p_PRODUCT_AMLOGIC_EFUSE 0x0602
 #define W2pRevB_PRODUCT_AMLOGIC_EFUSE 0x0642
 
+struct pci_dev *g_pci_dev = NULL;
+
 static const struct pci_device_id aml_wifi_pci_ids[] =
 {
     {PCI_DEVICE(0x0, 0x0)},
@@ -67,7 +69,6 @@ int aml_v7_platform_init(struct pci_dev *pci_dev)
     return ret;
 }
 
-
 /* Uncomment this for depmod to create module alias */
 /* We don't want this on development platform */
 //MODULE_DEVICE_TABLE(pci, aml_pci_ids);
@@ -82,7 +83,10 @@ static int aml_wifi_pci_probe(struct pci_dev *pci_dev,
     if (ret)
         return ret;
 
+    g_pci_dev = pci_dev;
+
     aml_wifi_chip("aml_w2_p");
+    aml_chipid_set(WIFI_CHIP_W2_PCIE);
     printk("%s: ********get chip type: aml_w2_p \n", __func__);
     return ret;
 }
@@ -90,6 +94,7 @@ static int aml_wifi_pci_probe(struct pci_dev *pci_dev,
 static void aml_wifi_pci_remove(struct pci_dev *pci_dev)
 {
     printk("%s:%d \n", __func__, __LINE__);
+    g_pci_dev = NULL;
     aml_v7_platform_deinit(pci_dev);
 }
 
@@ -117,8 +122,7 @@ int aml_wifi_pci_insmod(void)
 void aml_wifi_pci_rmmod(void)
 {
     pci_unregister_driver(&aml_wifi_pci_drv);
-
-
+    g_pci_dev = NULL;
     printk("%s(%d) aml common driver rmsmod\n",__func__, __LINE__);
 }
 

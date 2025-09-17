@@ -20,10 +20,61 @@ static char *g_aml_chipid_to_str[] = {
     [WIFI_CHIP_UNKNOWN] = "unknown",
 };
 
+struct device *aml_get_wifi_device(unsigned int chipid)
+{
+    if ((chipid == WIFI_CHIP_W1U) || (chipid == WIFI_CHIP_W2_USB))
+    {
+        if (g_usb_dev)
+            return &g_usb_dev->dev;
+    }
+    /*
+    else if (chipid == WIFI_CHIP_W2_PCIE)
+    {
+        if (g_pci_dev)
+            return &g_pci_dev->dev;
+    }
+    */
+    else if ((chipid == WIFI_CHIP_W1) || (chipid == WIFI_CHIP_W1U_SDIO) || (chipid == WIFI_CHIP_W2_SDIO))
+    {
+        if (g_sdio_func)
+            return &g_sdio_func->dev;
+    }
+
+    return NULL;
+}
+
+int aml_wifi_send_uevent(unsigned int chipid)
+{
+    char devpatch[] = "DEVPATH=/module/wifi_comm";
+    char modalias[] = "MODALIAS=wifi_comm";
+    char modules_name[48] = {0};
+    char *envp[WIFI_UEVENT_INFO_MAX + 1];
+    int ret;
+    struct device *dev = NULL;
+
+    dev = aml_get_wifi_device(chipid);
+    if (!dev)
+        return EINVAL;
+
+    snprintf(modules_name, sizeof(modules_name), "MODULE_NAME=%s", g_aml_chipid_to_str[g_chipid]);
+
+    envp[WIFI_DEVPATH] = devpatch;
+    envp[WIFI_MODALIAS] = modalias;
+    envp[WIFI_MODULES_NAME] = modules_name;
+    envp[WIFI_UEVENT_INFO_MAX] = NULL;
+
+    ret = kobject_uevent_env(&dev->kobj, KOBJ_CHANGE, envp);
+    if (ret)
+        pr_info("%s: %s, ret=%d\n", __func__, modules_name, ret);
+    return ret;
+}
+
 void aml_chipid_set(unsigned int chipid)
 {
-    if (chipid < WIFI_CHIP_UNKNOWN)
+    if (chipid < WIFI_CHIP_UNKNOWN) {
         g_chipid = chipid;
+        aml_wifi_send_uevent(chipid);
+    }
 }
 
 static ssize_t aml_proc_chipid_read(struct file *file,

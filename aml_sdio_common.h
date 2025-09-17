@@ -96,6 +96,9 @@ struct aml_hwif_sdio {
     /* scatter request list head */
     struct amlw_hif_scatter_req *scat_req;
 };
+
+extern struct sdio_func *g_sdio_func;
+
 int aml_wifi_sdio_insmod(void);
 void aml_wifi_sdio_rmmod(void);
 
